@@ -11,12 +11,6 @@ Hooks.once('ready', async () => {
     return
   }
 
-  const MESSAGE_TITLE = 'Quick Send To Chat'
-  const MESSAGE = `
-				<p><b>Quick Roll To Chat has been renamed to "Quick Send To Chat"!</b></p>
-				<p>If you have issues, uninstalling and reinstalling the module should work.</p>
-			`
-
   // Settings key used for the "Don't remind me again" setting
   const DONT_REMIND_AGAIN_KEY_2 = 'name-change-dont-remind-again-2'
 
@@ -32,13 +26,13 @@ Hooks.once('ready', async () => {
     await migrate(oldActor)
     console.warn(`Quick Send To Chat rename message shown successfully, should not repeat again.`)
     DialogV2.wait({
-      title: MESSAGE_TITLE,
-      content: MESSAGE,
+      title: game.i18n.localize('QSTC.Migration.Title'),
+      content: game.i18n.localize('QSTC.Migration.Message'),
       buttons: [
         {
           action: 'dont_remind',
           icon: 'fa-solid fa-check',
-          label: 'Don\'t remind me again',
+          label: game.i18n.localize('QSTC.Migration.DontRemind'),
           callback: () => game.settings.set(MODULE_ID, DONT_REMIND_AGAIN_KEY_2, true),
         },
       ],

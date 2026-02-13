@@ -107,7 +107,7 @@ export const pf2eItemToMessage = async (item) => {
     await ChatMessage.create({
       ...whisperToSelfIfCtrlIsHeld(),
       user: game.user.id,
-      speaker: { user: game.user, alias: `Draggable ${originalItemDataType}:` },
+      speaker: { user: game.user, alias: game.i18n.format('QSTC.PF2e.DraggableType', { type: originalItemDataType }) },
       content: contentStr,
     })
   }
@@ -139,11 +139,11 @@ const upcastSpellRank = async (item) => {
   for (const spellLevel of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
     if (spellLevel === item.level) {
       content += `<option value="${spellLevel}" selected>
-${spellLevel}${th(spellLevel)} Level (Base)
+${game.i18n.format('QSTC.PF2e.LevelBase', { level: spellLevel, suffix: th(spellLevel) })}
 </option>`
     } else if (spellLevel > item.level) {
       content += `<option value="${spellLevel}">
-${spellLevel}${th(spellLevel)} Level (+${spellLevel - item.level})
+${game.i18n.format('QSTC.PF2e.LevelUpcast', { level: spellLevel, suffix: th(spellLevel), diff: spellLevel - item.level })}
 </option>`
     }
   }
@@ -154,12 +154,12 @@ ${spellLevel}${th(spellLevel)} Level (+${spellLevel - item.level})
   contentDiv.innerHTML = content
 
   return await DialogV2.wait({
-    title: `Heighten ${item.name}`,
+    title: game.i18n.format('QSTC.PF2e.Heighten', { name: item.name }),
     content: contentDiv,
     buttons: [
       {
         action: 'cast',
-        label: 'Cast',
+        label: game.i18n.localize('QSTC.PF2e.Cast'),
         icon: 'fa-solid fa-magic',
         callback: (_event, _button, dialog) => {
           return parseInt($(dialog.element).find('#selectedLevel')[0].value) || 0;

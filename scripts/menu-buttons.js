@@ -94,7 +94,7 @@ export function addContextOptions (application, buttons) {
 export function addJournalEntryContextOptions (application, buttons) {
   // Add a Send To Chat button
   buttons.push({
-    name: 'Contents To Chat',
+    name: game.i18n.localize('QSTC.ActionName.ContentsToChat'),
     icon: '<i class="fa-solid fa-comment-alt"></i>',
     callback: async li => {
       const journal = application.collection.get(li.dataset['entryId'])
@@ -110,7 +110,7 @@ export function addJournalEntryContextOptions (application, buttons) {
 export function addJournalEntryPageContextOptions (application, buttons) {
   // Add a Send To Chat button
   buttons.push({
-    name: 'Contents To Chat',
+    name: game.i18n.localize('QSTC.ActionName.ContentsToChat'),
     icon: '<i class="fa-solid fa-comment-alt"></i>',
     callback: async li => {
       const page = application.document.pages.get(li.dataset['pageId'])

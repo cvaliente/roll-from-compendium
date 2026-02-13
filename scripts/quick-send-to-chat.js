@@ -3,6 +3,7 @@ import { whisperToSelfIfCtrlIsHeld } from './keybindings.js'
 import { dnd5eInitializeDummyActor, dnd5eRollItem } from './compatibility/dnd5e-compatibility.js'
 import { pf2eInitializeDummyActor, pf2eCastSpell, pf2eItemToMessage } from './compatibility/pf2e-compatibility.js'
 import { ageSystemItemToMessage } from './compatibility/age-system-compatibility.js'
+import { splittermondRollItem } from './compatibility/splittermond-compatibility.js'
 
 const { KeyboardManager } = foundry.helpers.interaction
 const { ChatMessage, JournalEntry, Actor, Scene, Macro, RollTable, Item } = foundry.documents
@@ -229,7 +230,7 @@ async function rollDependingOnSystem (item, actor) {
   if (game.system.id === 'pf2e') {
     if (item.type === 'spell') {
       if (!actor) return ui.notifications.error(
-        `PF2E system requires an actor for spellcasting;  please enable Dummy Actor in Quick Send to Chat settings`)
+        game.i18n.localize('QSTC.PF2e.ErrorNeedsActor'))
       return pf2eCastSpell(item, actor)
     } else {
       return pf2eItemToMessage(item)
@@ -241,6 +242,9 @@ async function rollDependingOnSystem (item, actor) {
   }
   if (game.system.id === 'age-system') {
     return ageSystemItemToMessage(item)
+  }
+  if (game.system.id === 'splittermond') {
+    return splittermondRollItem(item, actor)
   }
   if (item.roll !== undefined) {
     return item.roll()
@@ -310,44 +314,63 @@ async function findOrCreateDummyActor () {
 }
 
 export const getRollActionName = (documentName, documentSubtype) => {
+  const i18n = (key) => game.i18n.localize(key)
   return {
     // from pf2e
     // Item
-    'action': 'Description To Chat',
-    'ancestry': 'Description To Chat',
-    'armor': 'Description To Chat',
-    'background': 'Description To Chat',
-    'class': 'Description To Chat',
-    'consumable': 'Description To Chat',
-    'container': 'Description To Chat',
-    'deity': 'Description To Chat',
-    'effect': 'Description+Effect To Chat',
-    'feat': 'Description To Chat',
-    'heritage': 'Description To Chat',
-    'kit': 'Description To Chat',
-    'spell': 'Cast To Chat',
-    'weapon': 'Send To Chat',
-    'treasure': 'Description To Chat',
+    'action': i18n('QSTC.ActionName.DescriptionToChat'),
+    'ancestry': i18n('QSTC.ActionName.DescriptionToChat'),
+    'armor': i18n('QSTC.ActionName.DescriptionToChat'),
+    'background': i18n('QSTC.ActionName.DescriptionToChat'),
+    'class': i18n('QSTC.ActionName.DescriptionToChat'),
+    'consumable': i18n('QSTC.ActionName.DescriptionToChat'),
+    'container': i18n('QSTC.ActionName.DescriptionToChat'),
+    'deity': i18n('QSTC.ActionName.DescriptionToChat'),
+    'effect': i18n('QSTC.ActionName.DescriptionEffectToChat'),
+    'feat': i18n('QSTC.ActionName.DescriptionToChat'),
+    'heritage': i18n('QSTC.ActionName.DescriptionToChat'),
+    'kit': i18n('QSTC.ActionName.DescriptionToChat'),
+    'spell': i18n('QSTC.ActionName.CastToChat'),
+    'weapon': i18n('QSTC.ActionName.SendToChat'),
+    'treasure': i18n('QSTC.ActionName.DescriptionToChat'),
+    // Splittermond item types
+    'mastery': i18n('QSTC.ActionName.DescriptionToChat'),
+    'shield': i18n('QSTC.ActionName.DescriptionToChat'),
+    'equipment': i18n('QSTC.ActionName.DescriptionToChat'),
+    'strength': i18n('QSTC.ActionName.DescriptionToChat'),
+    'weakness': i18n('QSTC.ActionName.DescriptionToChat'),
+    'npcfeature': i18n('QSTC.ActionName.DescriptionToChat'),
+    'npcattack': i18n('QSTC.ActionName.SendToChat'),
     // Actor
-    'npc': 'Image To Chat',
-    'character': 'Image To Chat',
-    'hazard': 'Image To Chat',
-    'vehicle': 'Image To Chat',
+    'npc': i18n('QSTC.ActionName.ImageToChat'),
+    'character': i18n('QSTC.ActionName.ImageToChat'),
+    'hazard': i18n('QSTC.ActionName.ImageToChat'),
+    'vehicle': i18n('QSTC.ActionName.ImageToChat'),
   }[documentSubtype] ?? {
-    'Actor': 'Image To Chat',
-    'Item': 'Send To Chat',
-    'Macro': 'Execute',
-    'JournalEntry': 'Contents To Chat',
-    'RollTable': 'Roll',
-    'Scene': 'Image to Chat',
-    'ImagePopout': 'Image to Chat', // not a real document type
-  }[documentName] ?? 'Send To Chat'
+    'Actor': i18n('QSTC.ActionName.ImageToChat'),
+    'Item': i18n('QSTC.ActionName.SendToChat'),
+    'Macro': i18n('QSTC.ActionName.Execute'),
+    'JournalEntry': i18n('QSTC.ActionName.ContentsToChat'),
+    'RollTable': i18n('QSTC.ActionName.Roll'),
+    'Scene': i18n('QSTC.ActionName.ImageToChat'),
+    'ImagePopout': i18n('QSTC.ActionName.ImageToChat'), // not a real document type
+  }[documentName] ?? i18n('QSTC.ActionName.SendToChat')
 }
 
 export const guessCompendiumSubtype = (compendiumMetadata) => {
   const packageName = compendiumMetadata.packageName
   const type = compendiumMetadata.type
   const name = compendiumMetadata.name.toLowerCase()
+  if (['splimo-grw', 'splimo-bu'].includes(packageName)) {
+    if (type === 'Actor') return 'npc'
+    if (type === 'Item') {
+      if (name.includes('spell') || name.includes('zauber')) return 'spell'
+      if (name.includes('weapon') || name.includes('waffe')) return 'weapon'
+      if (name.includes('armor') || name.includes('rüstung')) return 'armor'
+      if (name.includes('shield') || name.includes('schild')) return 'shield'
+      if (name.includes('mastery') || name.includes('meisterschaft')) return 'mastery'
+    }
+  }
   if (packageName === 'pf2e') {
     if (type === 'Actor') {
       if (name.includes('iconics')) return 'character'
